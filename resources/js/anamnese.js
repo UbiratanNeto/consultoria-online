@@ -22,14 +22,14 @@ const Q=[
  ['text',1497368126,'Peso',0],
  ['text',903983171,'Altura',0],
  ['text',1650204314,'Gordura corporal',0],
- ['check',925038263,'Está seguindo alguma dieta prescrita por nutricionista?',1,SN],
- ['check',1493719103,'Você sente prazer em treinar?',1,SN],
+ ['radio',925038263,'Está seguindo alguma dieta prescrita por nutricionista?',1,SN],
+ ['radio',1493719103,'Você sente prazer em treinar?',1,SN],
  ['radio',145067516,'Quantas vezes pretende treinar por semana?',1,['1','2','3','4','5','6']],
  ['radio',1368288878,'Quanto tempo você tem disponível para cada sessão de treino?',1,["30'","45'","60'",'Livre']],
  ['text',1963820232,'Quais materiais você tem disponíveis para serem usados no treino?',1],
- ['check',2139184553,'Você possui alguma lesão ou desconforto articular?',1,SN],
+ ['radio',2139184553,'Você possui alguma lesão ou desconforto articular?',1,SN],
  ['area',1445001881,'Onde fica sua lesão ou desconforto?',0,null,{2139184553:'Sim'}],
- ['radio',1556631882,'Possui alguma patologia abaixo?',1,['Artrite/Osteoartrose','Câncer','Diabetes','Hérnia de disco','Hipertensão','Tendinite','Bursite','Osteoporose','Nenhuma das opções acima']],
+ ['check',1556631882,'Possui alguma patologia abaixo? (pode marcar mais de uma)',1,['Artrite/Osteoartrose','Câncer','Diabetes','Hérnia de disco','Hipertensão','Tendinite','Bursite','Osteoporose','Nenhuma das opções acima']],
  ['area',1384082640,'Qual o diagnóstico? Fale mais sobre sua lesão.',0],
  ['area',598944259,'Faz uso de algum medicamento? Qual?',1],
  ['radio',1655402976,'Fez alguma cirurgia recente?',0,SN],
@@ -37,7 +37,7 @@ const Q=[
  ['radio',68640196,'Em que nível de treino você está?',1,['Inexperiente  (nunca treinou)','Iniciante (treino há menos de 1 ano)','Intermediário (treino há mais de 1 ano)','Avançado (treino há mais de 5 anos)']],
  ['radio',514367244,'Já foi atleta?',1,['Sim','Não','Ainda sou atleta']],
  ['area',1995742097,'Qual esporte praticou e por quanto tempo?',0],
- ['check',839337160,'Nos últimos 3 meses...',1,['Não realizava nenhuma atividade física (sedentário)','Treinei, 3x por semana ou mais... (ativo)','Treinei, mas não com regularidade...','Realizava caminhadas esporádicas...','Realizava caminhada 3x por semana ou mais...']],
+ ['radio',839337160,'Nos últimos 3 meses...',1,['Não realizava nenhuma atividade física (sedentário)','Treinei, 3x por semana ou mais... (ativo)','Treinei, mas não com regularidade...','Realizava caminhadas esporádicas...','Realizava caminhada 3x por semana ou mais...']],
  ['check',298561852,'Qual formato de treino você prefere?',0,['Treinos livres com carga externa (halter, anilha, barra,kettlebell).','Treinos guiados utilizando máquinas.','Treinos livres utilizando meu corpo.','Não tenho preferência.']],
  ['radio',290881467,'Você dorme bem?',1,SN],
  ['text',355147512,'Quantas horas você dorme normalmente?',1],
@@ -139,6 +139,18 @@ const f=document.getElementById('f'),err=document.getElementById('err'),btn=docu
 const vals=id=>[...f.querySelectorAll(`[name="${nm(id)}"]`)].filter(e=>(e.type!=='radio'&&e.type!=='checkbox')||e.checked).map(e=>e.value.trim()).filter(Boolean);
 const sync=()=>f.querySelectorAll('[data-when]').forEach(d=>{const c=JSON.parse(d.dataset.when);d.classList.toggle('hide',!Object.entries(c).every(([k,v])=>vals(k).includes(v)))});
 f.addEventListener('change',sync);
+
+/* Caixas de seleção com "Nenhuma das opções acima": marcar "Nenhuma" desmarca as outras,
+   e marcar qualquer outra desmarca "Nenhuma". */
+f.addEventListener('change',e=>{
+ const c=e.target;
+ if(c.type!=='checkbox'||!c.checked)return;
+ const grupo=[...f.querySelectorAll(`input[type=checkbox][name="${c.name}"]`)];
+ const nenhuma=grupo.find(x=>x.value.startsWith('Nenhuma'));
+ if(!nenhuma)return;
+ if(c===nenhuma)grupo.forEach(x=>{if(x!==nenhuma)x.checked=false});
+ else nenhuma.checked=false;
+});
 
 function params(){const p=new URLSearchParams();
  for(const q of f.querySelectorAll('.q:not(.hide)')){const id=q.dataset.id,t=Q.find(x=>String(x[1])===id)[0];
